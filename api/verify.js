@@ -9,7 +9,7 @@
  * 토큰은 서버에 저장하지 않고, 응답으로 프로필 정보만 돌려준다.
  */
 
-const { applyCors, send, readBody, graph, friendly } = require('./_lib.js');
+const { applyCors, send, readBody, graph, friendly, accessError } = require('./_lib.js');
 
 const FIELDS = [
   'id',
@@ -31,6 +31,9 @@ module.exports = async function handler(req, res) {
   if (req.method && req.method !== 'POST') {
     return send(res, 405, { ok: false, error: 'POST 요청만 받아요.' });
   }
+
+  const locked = accessError(req);
+  if (locked) return send(res, 401, locked);
 
   const body = readBody(req);
   const accessToken = String(body.accessToken || '').trim();

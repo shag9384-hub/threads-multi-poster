@@ -29,6 +29,7 @@ const MIME = {
 };
 
 const routes = {
+  '/api/auth': require('./api/auth.js'),
   '/api/verify': require('./api/verify.js'),
   '/api/publish': require('./api/publish.js'),
 };

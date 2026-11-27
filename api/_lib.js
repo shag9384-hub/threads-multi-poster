@@ -150,6 +150,31 @@ function friendly(err, step) {
   };
 }
 
+/** ACCESS_CODE 가 설정된 배포에서, 요청 헤더의 코드가 맞는지 확인한다 */
+function safeEqual(a, b) {
+  const x = Buffer.from(String(a), 'utf8');
+  const y = Buffer.from(String(b), 'utf8');
+  if (x.length !== y.length) return false;
+  try {
+    return require('crypto').timingSafeEqual(x, y);
+  } catch (_) {
+    return false;
+  }
+}
+
+function accessError(req) {
+  const code = String(process.env.ACCESS_CODE || '').trim();
+  if (!code) return null;
+  const h = (req && req.headers) || {};
+  const given = String(h['x-access-code'] || h['X-Access-Code'] || '').trim();
+  if (given && safeEqual(given, code)) return null;
+  return {
+    ok: false,
+    code: 'LOCKED',
+    error: '입장코드가 필요해요. 새로고침 후 입장코드를 다시 입력해 주세요.',
+  };
+}
+
 function charLimit(text) {
   // Threads는 이모지를 UTF-8 바이트로 계산 → 서로게이트 페어는 4로 센다
   let n = 0;
@@ -168,4 +193,6 @@ module.exports = {
   isFatal,
   friendly,
   charLimit,
+  safeEqual,
+  accessError,
 };

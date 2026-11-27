@@ -11,7 +11,7 @@
  * (클라이언트가 "N번까지 발행됨 + 남은 글 이어서 발행"을 보여줄 수 있게)
  */
 
-const { applyCors, send, readBody, graph, isFatal, friendly, charLimit } = require('./_lib.js');
+const { applyCors, send, readBody, graph, isFatal, friendly, charLimit, accessError } = require('./_lib.js');
 
 const MAX_ITEMS = 10;
 const LIMIT = 500;
@@ -101,6 +101,9 @@ module.exports = async function handler(req, res) {
   if (req.method && req.method !== 'POST') {
     return send(res, 405, { ok: false, error: 'POST 요청만 받아요.' });
   }
+
+  const locked = accessError(req);
+  if (locked) return send(res, 401, locked);
 
   const body = readBody(req);
   const accessToken = String(body.accessToken || '').trim();

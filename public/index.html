@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#F8F4EC" />
-<title>ThreadsDeck · 스레드 다계정 글·타래 발행</title>
-<meta name="description" content="스레드 여러 계정을 한 화면에서 전환하며 글과 타래를 바로 발행하는 심플한 웹앱." />
+<title>ThreadsDeck · 스레드 발행 · AI 카피 · AI검색 노출 올인원</title>
+<meta name="description" content="스레드 다계정 발행, AI 바이럴 카피·타래 생성, AI검색(GEO)·SEO 코드 생성까지 한 화면에서. 모바일 퍼스트 웹앱." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%231C1A17'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='%23F8F4EC' font-family='sans-serif'%3E%40%3C/text%3E%3C/svg%3E" />
 <style>
   :root{
@@ -39,7 +39,8 @@
     -webkit-font-smoothing:antialiased;
     letter-spacing:-0.01em;
   }
-  .app{max-width:640px; margin:0 auto; padding:14px 16px 132px;}
+  .app{max-width:640px; margin:0 auto; padding:14px 16px 132px; transition:opacity .18s ease;}
+  body.booting .app{opacity:0; pointer-events:none;}
   h1,h2,h3,p,ol,ul{margin:0;}
 
   /* header */
@@ -190,6 +191,64 @@
   .toast.show{opacity:1; transform:translate(-50%, 0);}
   .hidden{display:none !important;}
 
+  /* 탭 */
+  .tabs{position:sticky; top:0; z-index:22; display:flex; gap:4px; padding:5px; margin:0 0 14px; background:rgba(255,253,249,.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid var(--line); border-radius:15px; box-shadow:var(--shadow);}
+  .tab{flex:1; height:38px; border:0; border-radius:11px; background:transparent; font:inherit; font-size:12.5px; font-weight:800; color:var(--ink-soft); cursor:pointer; letter-spacing:-0.02em; transition:background .16s, color .16s; white-space:nowrap;}
+  .tab.active{background:var(--ink); color:#FFFDF9;}
+  .tab .dot{display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--point); margin-right:5px; vertical-align:2px;}
+  .tab.active .dot{background:#FFB59A;}
+  body.no-bar .app{padding-bottom:36px;}
+
+  /* 폼 */
+  .field{margin-bottom:12px;}
+  .field:last-child{margin-bottom:0;}
+  .field > label{display:block; font-size:11.5px; font-weight:800; color:var(--ink-soft); margin-bottom:6px;}
+  .input,.area{width:100%; border:1px solid var(--line); border-radius:11px; background:#fff; padding:11px 12px; font:inherit; font-size:13.5px; color:var(--ink); letter-spacing:-0.01em;}
+  .area{min-height:80px; resize:vertical; line-height:1.55;}
+  .input:focus,.area:focus{outline:2px solid var(--point-soft); border-color:#E4B7A4;}
+  .input::placeholder,.area::placeholder{color:#B6AFA3;}
+  .field-note{font-size:11px; color:var(--ink-faint); margin-top:6px; line-height:1.5;}
+  .tone{display:flex; gap:6px;}
+  .tone button{flex:1; height:34px; border-radius:9px; border:1px solid var(--line); background:#fff; font:inherit; font-size:11.5px; font-weight:800; color:var(--ink-soft); cursor:pointer;}
+  .tone button.on{background:var(--ink); color:#FFFDF9; border-color:var(--ink);}
+
+  /* AI 결과 */
+  .res-block{margin-top:12px;}
+  .res-head{display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:4px;}
+  .res-title{font-size:12.5px; font-weight:800; letter-spacing:-0.02em;}
+  .res-title .num{color:var(--point); margin-right:6px; font-variant-numeric:tabular-nums;}
+  .res-sub{font-size:11px; color:var(--ink-faint); font-weight:700; margin-top:3px;}
+  .row-item{display:flex; gap:9px; align-items:flex-start; padding:11px 0; border-top:1px solid var(--line-soft);}
+  .row-item:first-of-type{border-top:0;}
+  .row-item .idx{flex:0 0 auto; width:18px; height:18px; border-radius:6px; background:var(--point-soft); color:var(--point); font-size:10.5px; font-weight:800; display:grid; place-items:center; margin-top:2px;}
+  .row-item .t{flex:1; min-width:0; font-size:13.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word;}
+  .row-acts{display:flex; gap:5px; margin-top:7px; flex-wrap:wrap;}
+  .mini{border:1px solid var(--line); background:#fff; border-radius:8px; font:inherit; font-size:11px; font-weight:800; padding:5px 9px; color:var(--ink-soft); cursor:pointer;}
+  .mini.pt{color:var(--point); border-color:#EBD3C7; background:#FFF8F4;}
+  .mini:active{transform:scale(.98);}
+  .code{font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px; line-height:1.65; white-space:pre; overflow:auto; background:#1C1A17; color:#F3EDE2; border-radius:12px; padding:13px; max-height:340px; letter-spacing:0; -webkit-overflow-scrolling:touch; margin-top:10px;}
+  .code.light{background:#FBF8F2; color:#2A2722; border:1px solid var(--line);}
+  .skel{height:13px; border-radius:6px; background:linear-gradient(90deg,#EFE9DE 25%,#F8F3EA 37%,#EFE9DE 63%); background-size:400% 100%; animation:sh 1.3s ease-in-out infinite; margin:9px 0;}
+  @keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+  .gen-note{display:block; font-size:11.5px; color:var(--ink-faint); line-height:1.6; margin-top:10px;}
+  .gen-note b{color:var(--ink-soft); font-weight:800;}
+  .pill{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:800; color:var(--ok); background:var(--ok-soft); border-radius:999px; padding:3px 8px;}
+  .seo-row{display:grid; grid-template-columns:1fr; gap:6px; padding:10px 0; border-top:1px solid var(--line-soft);}
+  .seo-row:first-of-type{border-top:0; padding-top:0;}
+  .seo-row .rl{font-size:10.5px; font-weight:800; color:var(--ink-faint);}
+
+  /* 입장 게이트 */
+  .gate{position:fixed; inset:0; z-index:100; background:var(--ivory); background-image:radial-gradient(90% 50% at 50% 0%, #FFFDF8 0%, rgba(255,253,248,0) 70%); display:flex; align-items:center; justify-content:center; padding:24px;}
+  .gate-card{width:100%; max-width:380px; background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:26px 22px; box-shadow:0 24px 60px -40px rgba(28,26,23,.8); text-align:center;}
+  .gate-card .mark{margin:0 auto 14px; width:44px; height:44px; border-radius:15px; font-size:20px;}
+  .gate-card h2{font-size:18px; font-weight:800; letter-spacing:-0.02em;}
+  .gate-card p{font-size:12.5px; color:var(--ink-soft); line-height:1.55; margin-top:7px;}
+  .gate-card .input{margin-top:16px; text-align:center; font-size:15px; letter-spacing:.14em; height:46px; font-weight:700;}
+  .gate-card .btn{width:100%; margin-top:10px;}
+  .gate-err{font-size:12px; color:var(--danger); font-weight:700; margin-top:10px; line-height:1.5;}
+  .gate-foot{font-size:11px; color:var(--ink-faint); margin-top:16px;}
+  .app-foot{text-align:center; font-size:10.5px; color:var(--ink-faint); letter-spacing:.06em; padding:26px 0 6px; font-weight:700;}
+
   /* 데스크톱 */
   @media (min-width: 900px){
     .app{max-width:720px; padding:26px 24px 140px;}
@@ -202,13 +261,15 @@
     .backdrop{align-items:center; padding:24px;}
     .sheet{border-radius:20px; max-width:520px;}
     #btnPublish{height:54px; font-size:16px;}
+    .tab{height:42px; font-size:13.5px;}
+    .seo-row{grid-template-columns:1fr 1fr;}
   }
   @media (prefers-reduced-motion: reduce){
     *{animation:none !important; transition:none !important;}
   }
 </style>
 </head>
-<body>
+<body class="booting">
 <div class="app">
 
   <header class="app-head">
@@ -216,12 +277,19 @@
       <div class="mark" aria-hidden="true">@</div>
       <div>
         <h1>ThreadsDeck</h1>
-        <p>스레드 다계정 · 글과 타래 한 번에</p>
+        <p>발행 · AI 카피 · AI검색 노출 올인원</p>
       </div>
     </div>
     <span class="head-badge" id="accCount">계정 0</span>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="기능 전환">
+    <button class="tab active" type="button" role="tab" aria-selected="true" data-view="publish">발행</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-view="ai"><span class="dot"></span>AI 카피</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-view="seo">AI검색 노출</button>
+  </nav>
+
+  <section class="view" id="viewPublish">
   <nav class="accounts" id="accountChips" aria-label="계정 전환"></nav>
 
   <div id="emptyAcc" class="empty-acc hidden">
@@ -273,10 +341,97 @@
       <p class="guide-note">· 계정마다 토큰을 따로 만들어 등록하면 이 화면에서 1탭으로 바꿔가며 발행할 수 있어요.<br>· 토큰은 이 브라우저(localStorage)에만 저장되고, 확인·발행할 때만 Meta로 전달돼요. 서버에는 저장하지 않아요.<br>· 토큰 유효기간은 보통 60일이에요. 발행이 갑자기 안 되면 먼저 토큰을 새로 발급해 보세요.</p>
     </div>
   </details>
+  </section>
+
+  <!-- ── AI 카피 ── -->
+  <section class="view hidden" id="viewAi">
+    <div class="sect-label">1단계 · AI 키 <span class="sub" id="aiKeyBadge"></span></div>
+    <div class="card">
+      <div class="field" style="margin-bottom:8px;">
+        <label for="aiKey">Gemini API 키 (구매자 본인 키 · 무료)</label>
+        <input class="input" id="aiKey" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+        <p class="field-note">키는 이 브라우저에만 저장돼요. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--point); font-weight:800; text-decoration:none;">무료 키 발급받기 →</a></p>
+      </div>
+      <div class="row-acts" style="margin-top:0;">
+        <button class="mini pt" id="btnSaveKey" type="button">키 저장</button>
+        <button class="mini" id="btnForgetKey" type="button">저장된 키 삭제</button>
+      </div>
+    </div>
+
+    <div class="sect-label">2단계 · 주제 넣기</div>
+    <div class="card">
+      <div class="field">
+        <label for="aiTopic">주제 · 키워드</label>
+        <textarea class="area" id="aiTopic" placeholder="예) 인천 송도 에어컨 청소, 10년 된 벽걸이 곰팡이 / 겨울 에어컨 청소 필요한 이유" style="min-height:70px;"></textarea>
+      </div>
+      <div class="field">
+        <label for="aiBench">벤치마킹 문구 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
+        <input class="input" id="aiBench" placeholder="잘 된 글의 첫 문장이나 표현을 붙여넣기" />
+      </div>
+      <div class="field">
+        <label>말투</label>
+        <div class="tone" id="aiTone">
+          <button type="button" class="on" data-tone="친근한 반말">친근한 반말</button>
+          <button type="button" data-tone="정중한 존댓말">정중한 존댓말</button>
+          <button type="button" data-tone="담백한 정보형">담백한 정보형</button>
+        </div>
+      </div>
+      <button class="btn primary" id="btnGenAi" type="button" style="width:100%; margin-top:6px;">AI로 3종 한 번에 생성</button>
+      <p class="gen-note">· 후킹 카피 5개 + 댓글 유도 질문 3개 + 타래 3~4단을 한 번에 만들어요.<br>· 결과는 바로 발행 탭으로 넘겨 수정 없이 올릴 수 있어요.</p>
+    </div>
+
+    <div id="aiResult" class="hidden"></div>
+  </section>
+
+  <!-- ── AI검색 노출 ── -->
+  <section class="view hidden" id="viewSeo">
+    <div class="sect-label">사이트 정보 <span class="sub">1분이면 끝나요</span></div>
+    <div class="card">
+      <div class="field">
+        <label for="seoName">사이트 · 업체 이름</label>
+        <input class="input" id="seoName" placeholder="예) 한스홈케어" />
+      </div>
+      <div class="field">
+        <label for="seoIntro">한 줄 소개</label>
+        <input class="input" id="seoIntro" placeholder="예) 인천 에어컨·세탁기 분해 청소 전문" />
+      </div>
+      <div class="field">
+        <label for="seoUrl">핵심 URL</label>
+        <input class="input" id="seoUrl" type="url" inputmode="url" placeholder="https://example.com" />
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>대표 서비스 · FAQ 3가지</label>
+        <div id="seoItems">
+          <div class="seo-row">
+            <span class="rl">1</span>
+            <input class="input seo-q" placeholder="서비스명 또는 질문 (예) 에어컨 분해 청소" />
+            <textarea class="area seo-a" placeholder="설명 또는 답변 (예) 벽걸이 10만원, 2시간 소요" style="min-height:56px;"></textarea>
+          </div>
+          <div class="seo-row">
+            <span class="rl">2</span>
+            <input class="input seo-q" placeholder="서비스명 또는 질문" />
+            <textarea class="area seo-a" placeholder="설명 또는 답변" style="min-height:56px;"></textarea>
+          </div>
+          <div class="seo-row">
+            <span class="rl">3</span>
+            <input class="input seo-q" placeholder="서비스명 또는 질문" />
+            <textarea class="area seo-a" placeholder="설명 또는 답변" style="min-height:56px;"></textarea>
+          </div>
+        </div>
+        <p class="field-note">비워 둔 줄은 결과에서 빠져요. 최소 1개만 채워도 돼요.</p>
+      </div>
+      <button class="btn primary" id="btnGenSeo" type="button" style="width:100%; margin-top:14px;">llms.txt · JSON-LD 1초 생성</button>
+      <p class="gen-note">· <b>llms.txt</b>는 챗GPT·퍼플렉시티 같은 AI가 내 사이트를 읽을 때 참고하는 안내 파일이에요.<br>· <b>JSON-LD</b>는 구글·네이버가 사이트와 FAQ를 정확히 이해하게 하는 구조화 데이터예요.</p>
+    </div>
+
+    <div id="seoResult" class="hidden"></div>
+  </section>
+
+  <p class="app-foot">THREADSDECK · v1.1</p>
 
 </div>
 
-<footer class="action-bar">
+<footer class="action-bar" id="actionBar">
   <div class="action-inner">
     <div class="who" id="whoami">
       <span class="u">계정 없음</span>
@@ -304,6 +459,18 @@
     </div>
 
     <div id="verifyBox" class="hidden"></div>
+  </div>
+</div>
+
+<div class="gate hidden" id="gate">
+  <div class="gate-card">
+    <div class="mark" aria-hidden="true">@</div>
+    <h2>멤버 입장</h2>
+    <p>구매한 곳에서 받은 입장코드를 입력해 주세요.</p>
+    <input class="input" id="gateCode" type="password" placeholder="입장코드" autocomplete="off" spellcheck="false" />
+    <button class="btn primary" id="btnGate" type="button">입장하기</button>
+    <div class="gate-err hidden" id="gateErr"></div>
+    <p class="gate-foot">코드를 받지 못했다면 구매한 곳에 문의해 주세요.</p>
   </div>
 </div>
 
@@ -343,7 +510,8 @@
     busy: false,
     verified: null,
     verifiedToken: '',
-    pending: null
+    pending: null,
+    view: 'publish'
   };
   if (!Array.isArray(state.accounts)) state.accounts = [];
 
@@ -401,6 +569,30 @@
     ta.select();
     try { document.execCommand('copy'); toast('복사했어요'); } catch (e) { toast('복사하지 못했어요'); }
     document.body.removeChild(ta);
+  }
+
+  /* ───────── 입장코드 / API ───────── */
+  function getPass() {
+    try { return localStorage.getItem('td.pass.v1') || ''; } catch (e) { return ''; }
+  }
+  function setPass(v) {
+    try {
+      if (v) localStorage.setItem('td.pass.v1', v);
+      else localStorage.removeItem('td.pass.v1');
+    } catch (e) {}
+  }
+  function apiFetch(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    var pass = getPass();
+    if (pass) headers['x-access-code'] = pass;
+    opts.headers = headers;
+    return fetch(path, opts).then(function (res) {
+      return res.json().catch(function () { throw new Error('서버 응답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.'); });
+    }).then(function (data) {
+      if (data && data.code === 'LOCKED') showGate('입장코드를 다시 확인해 주세요.');
+      return data;
+    });
   }
 
   /* ───────── 계정 ───────── */
@@ -812,19 +1004,14 @@
           reply = demoId;
         });
       } else {
-        chain = fetch('/api/publish', {
+        chain = apiFetch('/api/publish', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             userId: acc.id,
             accessToken: acc.token,
             replyToId: reply || undefined,
             items: [{ text: one.text, imageUrl: one.imageUrl || '' }]
           })
-        }).then(function (res) {
-          return res.json().catch(function () {
-            throw new Error('서버 응답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.');
-          });
         }).then(function (data) {
           if (!data || !data.ok) {
             var e = new Error((data && data.error) || '발행하지 못했어요.');
@@ -1065,12 +1252,9 @@
     btn.textContent = '확인 중…';
     $('#verifyBox').classList.add('hidden');
 
-    fetch('/api/verify', {
+    apiFetch('/api/verify', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ accessToken: token })
-    }).then(function (res) {
-      return res.json().catch(function () { throw new Error('서버 응답을 읽지 못했어요.'); });
     }).then(function (data) {
       if (!data || !data.ok) throw new Error((data && data.error) || '연결하지 못했어요.');
       state.verified = data.user;
@@ -1100,6 +1284,461 @@
     closeSheet();
     renderAll();
     toast('데모 계정을 추가했어요 · 실제로는 발행되지 않아요');
+  }
+
+  /* ───────── 화면 전환 / 입장 게이트 ───────── */
+  function switchView(name, opts) {
+    state.view = name;
+    var map = { publish: '#viewPublish', ai: '#viewAi', seo: '#viewSeo' };
+    Object.keys(map).forEach(function (k) {
+      var el = $(map[k]);
+      if (el) el.classList.toggle('hidden', k !== name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
+      var on = t.getAttribute('data-view') === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var bar = $('#actionBar');
+    if (bar) bar.classList.toggle('hidden', name !== 'publish');
+    document.body.classList.toggle('no-bar', name !== 'publish');
+    if (!(opts && opts.keepScroll)) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showGate(msg) {
+    $('#gate').classList.remove('hidden');
+    var err = $('#gateErr');
+    if (msg) { err.textContent = msg; err.classList.remove('hidden'); }
+    else { err.classList.add('hidden'); }
+    setTimeout(function () { var el = $('#gateCode'); if (el) el.focus(); }, 150);
+  }
+  function hideGate() { $('#gate').classList.add('hidden'); }
+
+  function verifyPass(code) {
+    return fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      return !!(d && d.ok);
+    }).catch(function () { return false; });
+  }
+
+  function bootAuth() {
+    function done() { document.body.classList.remove('booting'); }
+    if (!/^https?:$/.test(location.protocol)) { hideGate(); done(); return; }
+    fetch('/api/auth').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.required) { hideGate(); done(); return; }
+      var saved = getPass();
+      if (!saved) { showGate(''); done(); return; }
+      return verifyPass(saved).then(function (ok) {
+        if (ok) { hideGate(); done(); }
+        else { setPass(''); showGate(''); done(); }
+      });
+    }).catch(function () {
+      showGate('입장 확인에 실패했어요. 네트워크를 확인하고 다시 시도해 주세요.');
+      done();
+    });
+  }
+
+  function submitGate() {
+    var input = $('#gateCode');
+    var code = (input.value || '').trim();
+    var err = $('#gateErr');
+    if (!code) {
+      err.textContent = '입장코드를 입력해 주세요.';
+      err.classList.remove('hidden');
+      input.focus();
+      return;
+    }
+    var btn = $('#btnGate');
+    btn.disabled = true;
+    btn.textContent = '확인 중…';
+    verifyPass(code).then(function (ok) {
+      btn.disabled = false;
+      btn.textContent = '입장하기';
+      if (ok) {
+        setPass(code);
+        hideGate();
+        toast('입장했어요');
+      } else {
+        err.textContent = '입장코드가 올바르지 않아요. 다시 확인해 주세요.';
+        err.classList.remove('hidden');
+        input.select();
+      }
+    });
+  }
+
+  /* ───────── AI 카피 생성 (Gemini 직통) ───────── */
+  var GEMINI_KEY_LS = 'td.geminiKey.v1';
+  var GEMINI_MODEL = 'gemini-2.5-flash';
+  var ai = { tone: '친근한 반말', busy: false, data: null };
+
+  var AI_SCHEMA = {
+    type: 'object',
+    properties: {
+      hooks: { type: 'array', items: { type: 'string' } },
+      questions: { type: 'array', items: { type: 'string' } },
+      thread: { type: 'array', items: { type: 'string' } }
+    },
+    required: ['hooks', 'questions', 'thread']
+  };
+
+  function getGeminiKey() {
+    try { return localStorage.getItem(GEMINI_KEY_LS) || ''; } catch (e) { return ''; }
+  }
+  function setGeminiKey(v) {
+    try {
+      if (v) localStorage.setItem(GEMINI_KEY_LS, v);
+      else localStorage.removeItem(GEMINI_KEY_LS);
+    } catch (e) {}
+  }
+
+  function paintKeyState() {
+    var key = getGeminiKey();
+    var badge = $('#aiKeyBadge');
+    var input = $('#aiKey');
+    if (!badge) return;
+    if (key) {
+      badge.innerHTML = '<span class="pill">✓ 키 저장됨</span>';
+      if (input && document.activeElement !== input) {
+        input.value = '';
+        input.placeholder = '저장된 키 ••••' + key.slice(-4) + ' · 바꾸려면 새 키를 붙여넣고 저장';
+      }
+    } else {
+      badge.innerHTML = '';
+      if (input) input.placeholder = 'AIza... (Google AI Studio 무료 키)';
+    }
+  }
+
+  function aiPrompt(topic, bench, tone) {
+    return '주제·키워드: ' + topic + '\n' +
+      (bench ? '벤치마킹 문구(이 결을 참고): ' + bench + '\n' : '') +
+      '말투: ' + tone + '\n\n' +
+      '1) hooks: 첫 줄 후킹 카피 5개. 각 40자 이내 1~2문장. 서로 각도가 달라야 함(공감 / 손실·경고 / 반전 / 구체적 숫자 / 질문). 스크롤을 멈추게 하는 문장.\n' +
+      '2) questions: 댓글을 부르는 질문 3개. 한 줄로 가볍게 답할 수 있는 질문, 서로 다른 각도.\n' +
+      '3) thread: 이어지는 타래 3~4개. 1번은 가장 강한 후킹의 확장, 중간은 구체적 경험·방법·숫자, 마지막은 저장·팔로우·문의 같은 자연스러운 행동 유도. 각 220자 이내.\n' +
+      '규칙: 실제로 겪은 사람이 말하듯 1인칭으로. "AI 시대", "~하는 시대입니다", "함께 알아보아요" 같은 상투어 금지. 이모지는 글 하나에 최대 1개. 모든 문장은 한국어.';
+  }
+
+  function collectGeminiText(data) {
+    try {
+      var parts = data.candidates[0].content.parts || [];
+      return parts.map(function (p) { return p.text || ''; }).join('').trim();
+    } catch (e) { return ''; }
+  }
+
+  function geminiError(status, data) {
+    var msg = (data && data.error && data.error.message) || '';
+    if (status === 400 && /API key not valid/i.test(msg)) return 'Gemini API 키가 올바르지 않아요. Google AI Studio에서 키를 다시 확인해 주세요.';
+    if (status === 400 && /API_KEY_INVALID/i.test(msg)) return 'Gemini API 키가 올바르지 않아요. 키를 다시 복사해 주세요.';
+    if (status === 403) return '이 키로는 사용할 수 없어요. AI Studio에서 키 상태를 확인해 주세요.';
+    if (status === 429) return '무료 사용 한도를 넘었어요. 1분쯤 뒤에 다시 시도해 주세요.';
+    if (status === 404) return '모델(gemini-2.5-flash)을 찾지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+    if (status >= 500) return 'Google AI 서버가 잠시 불안정해요. 잠시 뒤 다시 시도해 주세요.';
+    return msg || ('AI 요청에 실패했어요. (' + status + ')');
+  }
+
+  function skeletonResult() {
+    var s = '';
+    s += '<div class="card res-block"><div class="res-title"><span class="num">01</span>후킹 카피 쓰는 중…</div>';
+    for (var i = 0; i < 4; i++) s += '<div class="skel" style="width:' + (95 - i * 8) + '%"></div>';
+    s += '</div><div class="card res-block"><div class="res-title"><span class="num">02</span>타래 구성 중…</div>';
+    for (var j = 0; j < 3; j++) s += '<div class="skel" style="width:' + (88 - j * 6) + '%"></div>';
+    s += '</div>';
+    return s;
+  }
+
+  function cleanList(arr, max) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(function (x) { return String(x == null ? '' : x).trim(); })
+      .filter(function (x) { return x.length > 0; })
+      .slice(0, max || 5);
+  }
+
+  function generateAi() {
+    if (ai.busy) return;
+    var key = getGeminiKey() || (($('#aiKey').value || '').trim());
+    if (!key) { toast('Gemini API 키를 먼저 저장해 주세요'); $('#aiKey').focus(); return; }
+    var topic = ($('#aiTopic').value || '').trim();
+    if (!topic) { toast('주제나 키워드를 적어 주세요'); $('#aiTopic').focus(); return; }
+    var bench = ($('#aiBench').value || '').trim();
+
+    ai.busy = true;
+    var btn = $('#btnGenAi');
+    btn.disabled = true;
+    btn.textContent = 'AI가 쓰는 중…';
+    var box = $('#aiResult');
+    box.classList.remove('hidden');
+    box.innerHTML = skeletonResult();
+
+    fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL +
+          ':generateContent?key=' + encodeURIComponent(key), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: '너는 한국 스레드(Threads) 콘텐츠 전문 카피라이터다. 실제로 일하는 사람의 말투로, 광고 티 없이 쓴다.' }] },
+        contents: [{ role: 'user', parts: [{ text: aiPrompt(topic, bench, ai.tone) }] }],
+        generationConfig: {
+          temperature: 1.0,
+          topP: 0.95,
+          maxOutputTokens: 2048,
+          responseMimeType: 'application/json',
+          responseSchema: AI_SCHEMA,
+          thinkingConfig: { thinkingBudget: 0 }
+        }
+      })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(geminiError(res.status, data));
+        return data;
+      });
+    }).then(function (data) {
+      var text = collectGeminiText(data);
+      if (!text) {
+        var fr = '';
+        try { fr = data.candidates[0].finishReason || ''; } catch (e) {}
+        throw new Error(fr === 'MAX_TOKENS' ? '답이 너무 길어 잘렸어요. 주제를 조금 줄여 다시 생성해 보세요.' : 'AI가 빈 답을 보냈어요. 다시 생성해 보세요.');
+      }
+      // 혹시 코드블록으로 감싸 와도 읽을 수 있게
+      text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+      var parsed = JSON.parse(text);
+      ai.data = {
+        hooks: cleanList(parsed.hooks, 5),
+        questions: cleanList(parsed.questions, 3),
+        thread: cleanList(parsed.thread, 4)
+      };
+      if (!ai.data.hooks.length && !ai.data.thread.length) throw new Error('결과를 읽지 못했어요. 다시 생성해 보세요.');
+      renderAi();
+    }).catch(function (e) {
+      box.innerHTML = '<div class="result-card err"><div class="result-top">! 생성하지 못했어요</div>' +
+        '<div class="result-msg">' + esc(e && e.message ? e.message : '오류가 났어요.') + '</div></div>';
+    }).then(function () {
+      ai.busy = false;
+      btn.disabled = false;
+      btn.textContent = 'AI로 3종 한 번에 생성';
+    });
+  }
+
+  function renderAi() {
+    var d = ai.data;
+    var box = $('#aiResult');
+    var h = '';
+
+    h += '<div class="card res-block"><div class="res-head"><div>' +
+      '<div class="res-title"><span class="num">01</span>조회수 터지는 첫 줄</div>' +
+      '<div class="res-sub">' + d.hooks.length + '개 · 하나를 골라 본문 첫 줄로</div></div>' +
+      '<button class="mini" type="button" data-ai-copy="hooks">전체 복사</button></div>';
+    d.hooks.forEach(function (x, i) {
+      h += '<div class="row-item"><span class="idx">' + (i + 1) + '</span><div style="flex:1;min-width:0;">' +
+        '<div class="t">' + esc(x) + '</div><div class="row-acts">' +
+        '<button class="mini" type="button" data-ai-copy="hook:' + i + '">복사</button>' +
+        '<button class="mini pt" type="button" data-ai-body="' + i + '">본문 첫 줄로</button></div></div></div>';
+    });
+    h += '</div>';
+
+    h += '<div class="card res-block"><div class="res-head"><div>' +
+      '<div class="res-title"><span class="num">02</span>댓글 유도 질문</div>' +
+      '<div class="res-sub">' + d.questions.length + '개 · 글 끝이나 답글에 붙여 보세요</div></div>' +
+      '<button class="mini" type="button" data-ai-copy="questions">전체 복사</button></div>';
+    d.questions.forEach(function (x, i) {
+      h += '<div class="row-item"><span class="idx">' + (i + 1) + '</span><div style="flex:1;min-width:0;">' +
+        '<div class="t">' + esc(x) + '</div><div class="row-acts">' +
+        '<button class="mini" type="button" data-ai-copy="q:' + i + '">복사</button></div></div></div>';
+    });
+    h += '</div>';
+
+    h += '<div class="card res-block"><div class="res-head"><div>' +
+      '<div class="res-title"><span class="num">03</span>스레드 타래 초안</div>' +
+      '<div class="res-sub">' + d.thread.length + '단 · 그대로 발행해도 되고, 다듬어도 돼요</div></div>' +
+      '<button class="mini" type="button" data-ai-copy="thread">전체 복사</button></div>';
+    d.thread.forEach(function (x, i) {
+      h += '<div class="row-item"><span class="idx">' + (i + 1) + '</span><div style="flex:1;min-width:0;">' +
+        '<div class="t">' + esc(x) + '</div><div class="row-acts">' +
+        '<button class="mini" type="button" data-ai-copy="t:' + i + '">복사</button></div></div></div>';
+    });
+    h += '<div class="row-acts" style="margin-top:12px;">' +
+      '<button class="mini pt" type="button" data-ai-thread="send" style="font-size:12px; padding:8px 12px;">이 타래를 발행 탭으로 보내기</button></div></div>';
+
+    box.innerHTML = h;
+  }
+
+  function onAiResultClick(e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b || !ai.data) return;
+    var cp = b.getAttribute('data-ai-copy');
+    if (cp) {
+      var parts = cp.split(':');
+      if (parts.length === 1) {
+        copyText((ai.data[parts[0]] || []).join('\n\n'));
+      } else {
+        var list = parts[0] === 'hook' ? ai.data.hooks : (parts[0] === 'q' ? ai.data.questions : ai.data.thread);
+        copyText(list[Number(parts[1])] || '');
+      }
+      return;
+    }
+    var bodyIdx = b.getAttribute('data-ai-body');
+    if (bodyIdx !== null && bodyIdx !== undefined && bodyIdx !== '') {
+      sendHookToComposer(Number(bodyIdx));
+      return;
+    }
+    if (b.getAttribute('data-ai-thread') === 'send') sendThreadToComposer();
+  }
+
+  function sendHookToComposer(i) {
+    var hook = (ai.data && ai.data.hooks[i]) || '';
+    if (!hook) return;
+    if (!state.items.length) state.items = [newItem('')];
+    var cur = String(state.items[0].text || '').trim();
+    if (cur && !window.confirm('본문 첫 줄을 지금 쓰던 내용으로 바꿀까요?')) return;
+    state.items[0].text = hook;
+    saveDraft();
+    switchView('publish');
+    renderItems();
+    toast('본문 첫 줄에 넣었어요');
+  }
+
+  function sendThreadToComposer() {
+    var list = (ai.data && ai.data.thread) || [];
+    if (!list.length) return;
+    var has = state.items.some(function (it) { return String(it.text || '').trim(); });
+    if (has && !window.confirm('지금 쓰던 내용을 지우고 AI 타래 ' + list.length + '단으로 바꿀까요?')) return;
+    state.items = list.slice(0, MAX_ITEMS).map(function (t) { return newItem(t); });
+    saveDraft();
+    switchView('publish');
+    renderItems();
+    toast('타래 ' + list.length + '단을 발행 탭으로 옮겼어요');
+  }
+
+  /* ───────── AI검색(GEO)·SEO 코드 생성 ───────── */
+  var seo = { data: null };
+
+  function seoInputs() {
+    var items = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#seoItems .seo-row'), function (row) {
+      var q = (row.querySelector('.seo-q').value || '').trim();
+      var a = (row.querySelector('.seo-a').value || '').trim();
+      if (q || a) items.push({ q: q || a, a: a });
+    });
+    return {
+      name: ($('#seoName').value || '').trim(),
+      intro: ($('#seoIntro').value || '').trim(),
+      url: ($('#seoUrl').value || '').trim(),
+      items: items
+    };
+  }
+
+  function buildLlms(d) {
+    var L = [];
+    L.push('# ' + d.name);
+    L.push('');
+    L.push('> ' + d.intro);
+    L.push('');
+    L.push('## 사이트 정보');
+    L.push('- 이름: ' + d.name);
+    L.push('- 주소: ' + d.url);
+    L.push('- 소개: ' + d.intro);
+    L.push('');
+    L.push('## 주요 서비스');
+    d.items.forEach(function (it) { L.push('- ' + it.q + (it.a ? ': ' + it.a : '')); });
+    L.push('');
+    L.push('## 자주 묻는 질문');
+    d.items.forEach(function (it) {
+      L.push('### Q. ' + it.q);
+      L.push('A. ' + (it.a || d.name + '에 문의해 주세요.'));
+      L.push('');
+    });
+    L.push('## 링크');
+    L.push('- 홈페이지: ' + d.url);
+    L.push('');
+    L.push('_최종 수정: ' + new Date().toISOString().slice(0, 10) + '_');
+    return L.join('\n');
+  }
+
+  function buildLd(d) {
+    var obj = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': d.url + '/#website',
+          url: d.url,
+          name: d.name,
+          description: d.intro,
+          inLanguage: 'ko-KR',
+          publisher: { '@type': 'Organization', name: d.name, url: d.url }
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': d.url + '/#faq',
+          mainEntity: d.items.map(function (it) {
+            return {
+              '@type': 'Question',
+              name: it.q,
+              acceptedAnswer: { '@type': 'Answer', text: it.a || it.q }
+            };
+          })
+        }
+      ]
+    };
+    return JSON.stringify(obj, null, 2);
+  }
+
+  function download(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1000);
+    } catch (e) { toast('파일로 저장하지 못했어요'); }
+  }
+
+  function genSeo() {
+    var d = seoInputs();
+    if (!d.name) { toast('사이트 이름을 적어 주세요'); $('#seoName').focus(); return; }
+    if (!d.intro) { toast('한 줄 소개를 적어 주세요'); $('#seoIntro').focus(); return; }
+    if (!d.url) { toast('핵심 URL을 적어 주세요'); $('#seoUrl').focus(); return; }
+    if (!/^https?:\/\//i.test(d.url)) d.url = 'https://' + d.url;
+    d.url = d.url.replace(/\/+$/, '');
+    if (!d.items.length) { toast('서비스나 FAQ를 1개 이상 적어 주세요'); $('.seo-q').focus(); return; }
+
+    var plain = buildLd(d);
+    seo.data = {
+      llms: buildLlms(d),
+      ldPlain: plain,
+      ldWrapped: '<script type="application/ld+json">\n' + plain + '\n<' + '/script>'
+    };
+    renderSeo(d);
+  }
+
+  function renderSeo(d) {
+    var box = $('#seoResult');
+    box.classList.remove('hidden');
+    box.innerHTML =
+      '<div class="card res-block"><div class="res-head"><div>' +
+        '<div class="res-title"><span class="num">01</span>llms.txt</div>' +
+        '<div class="res-sub">사이트 루트의 /llms.txt 로 올리면 돼요</div></div></div>' +
+        '<div class="row-acts" style="margin-top:8px;"><button class="mini pt" type="button" id="copyLlms">복사하기</button>' +
+        '<button class="mini" type="button" id="dlLlms">파일로 저장</button></div>' +
+        '<pre class="code" id="llmsCode"></pre></div>' +
+      '<div class="card res-block"><div class="res-head"><div>' +
+        '<div class="res-title"><span class="num">02</span>JSON-LD</div>' +
+        '<div class="res-sub">홈페이지 &lt;head&gt; 안에 그대로 붙여 넣기</div></div></div>' +
+        '<div class="row-acts" style="margin-top:8px;"><button class="mini pt" type="button" id="copyLd">복사하기</button>' +
+        '<button class="mini" type="button" id="dlLd">파일로 저장</button></div>' +
+        '<pre class="code" id="ldCode"></pre></div>' +
+      '<p class="gen-note">· 구글 서치콘솔·네이버 서치어드바이저에 사이트를 등록한 뒤 두 코드를 반영하고 색인을 요청하면 더 빨리 잡혀요.<br>· ' + esc(d.name) + ' 기준으로 만들었어요. 내용을 고치면 다시 생성해 주세요.</p>';
+
+    $('#llmsCode').textContent = seo.data.llms;
+    $('#ldCode').textContent = seo.data.ldWrapped;
+    $('#copyLlms').addEventListener('click', function () { copyText(seo.data.llms); });
+    $('#copyLd').addEventListener('click', function () { copyText(seo.data.ldWrapped); });
+    $('#dlLlms').addEventListener('click', function () { download('llms.txt', seo.data.llms); });
+    $('#dlLd').addEventListener('click', function () { download('structured-data.json', seo.data.ldPlain, 'application/json'); });
+    box.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
   /* ───────── 초기화 ───────── */
@@ -1147,7 +1786,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !$('#backdrop').classList.contains('hidden')) closeSheet();
       // 데스크톱: ⌘/Ctrl + Enter 로 바로 발행
-      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && $('#backdrop').classList.contains('hidden')) {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && $('#backdrop').classList.contains('hidden') && state.view === 'publish') {
         e.preventDefault();
         onPublishClick();
       }
@@ -1158,6 +1797,47 @@
 
     // 발행 텀 배지는 1분마다 갱신
     setInterval(renderGap, 60000);
+
+    // ── 탭 ──
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
+      t.addEventListener('click', function () { switchView(t.getAttribute('data-view')); });
+    });
+
+    // ── Gemini 키 ──
+    $('#btnSaveKey').addEventListener('click', function () {
+      var v = ($('#aiKey').value || '').trim();
+      if (!v) { toast('키를 붙여넣어 주세요'); $('#aiKey').focus(); return; }
+      setGeminiKey(v);
+      $('#aiKey').value = '';
+      paintKeyState();
+      toast('Gemini 키를 저장했어요');
+    });
+    $('#btnForgetKey').addEventListener('click', function () {
+      setGeminiKey('');
+      paintKeyState();
+      toast('저장된 키를 지웠어요');
+    });
+    $('#aiTone').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      ai.tone = b.getAttribute('data-tone');
+      Array.prototype.forEach.call($('#aiTone').querySelectorAll('button'), function (x) {
+        x.classList.toggle('on', x === b);
+      });
+    });
+    $('#btnGenAi').addEventListener('click', generateAi);
+    $('#aiResult').addEventListener('click', onAiResultClick);
+    $('#btnGenSeo').addEventListener('click', genSeo);
+
+    // ── 입장 게이트 ──
+    $('#btnGate').addEventListener('click', submitGate);
+    $('#gateCode').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); submitGate(); }
+    });
+
+    paintKeyState();
+    switchView('publish', { keepScroll: true });
+    bootAuth();
     // 창을 닫기 전 초안 저장
     window.addEventListener('pagehide', function () {
       write(KEY.draft, {

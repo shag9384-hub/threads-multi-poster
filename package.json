@@ -1,9 +1,9 @@
 {
   "name": "threads-multi-poster",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "ThreadsDeck — 스레드 여러 계정을 한 화면에서 전환하며 글과 타래를 발행하는 모바일 퍼스트 무서버 웹앱",
-  "keywords": ["threads", "threads-api", "vercel", "multi-account", "serverless"],
+  "description": "ThreadsDeck — 스레드 다계정 발행 · AI 카피 생성 · AI검색(GEO) SEO 코드 생성 올인원 무서버 웹앱 (입장코드 잠금 지원)",
+  "keywords": ["threads", "threads-api", "gemini", "llms-txt", "json-ld", "geo", "seo", "vercel", "serverless", "multi-account"],
   "license": "MIT",
   "engines": {
     "node": ">=18"
