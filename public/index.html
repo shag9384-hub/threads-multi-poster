@@ -211,6 +211,20 @@
   .tone{display:flex; gap:6px;}
   .tone button{flex:1; height:34px; border-radius:9px; border:1px solid var(--line); background:#fff; font:inherit; font-size:11.5px; font-weight:800; color:var(--ink-soft); cursor:pointer;}
   .tone button.on{background:var(--ink); color:#FFFDF9; border-color:var(--ink);}
+  .tone.wrap{flex-wrap:wrap;}
+  .tone.wrap button{flex:1 1 calc(50% - 3px); height:32px; font-size:11px; padding:0 4px;}
+
+  /* 프리셋 */
+  .presets{display:grid; gap:8px;}
+  .preset{display:block; width:100%; text-align:left; border:1px solid var(--line); background:#fff; border-radius:12px; padding:11px 12px; font:inherit; cursor:pointer; transition:background .15s, border-color .15s;}
+  .preset b{display:block; font-size:13px; font-weight:800; color:var(--ink); letter-spacing:-0.02em;}
+  .preset span{display:block; font-size:11px; font-weight:700; color:var(--ink-faint); margin-top:3px;}
+  .preset.on{border-color:#E4B7A4; background:#FFF8F4;}
+  .preset.on b{color:var(--point);}
+  .checkline{display:flex; flex-wrap:wrap; gap:5px; margin-top:9px;}
+  .checkline .c{display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:800; border-radius:999px; padding:3px 8px;}
+  .checkline .c.ok{color:var(--ok); background:var(--ok-soft);}
+  .checkline .c.warn{color:var(--warn-ink); background:var(--warn-bg); border:1px solid var(--warn-line);}
 
   /* AI 결과 */
   .res-block{margin-top:12px;}
@@ -223,7 +237,7 @@
   .row-item .idx{flex:0 0 auto; width:18px; height:18px; border-radius:6px; background:var(--point-soft); color:var(--point); font-size:10.5px; font-weight:800; display:grid; place-items:center; margin-top:2px;}
   .row-item .t{flex:1; min-width:0; font-size:13.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word;}
   .row-acts{display:flex; gap:5px; margin-top:7px; flex-wrap:wrap;}
-  .mini{border:1px solid var(--line); background:#fff; border-radius:8px; font:inherit; font-size:11px; font-weight:800; padding:5px 9px; color:var(--ink-soft); cursor:pointer;}
+  .mini{border:1px solid var(--line); background:#fff; border-radius:8px; font:inherit; font-size:11px; font-weight:800; padding:5px 9px; color:var(--ink-soft); cursor:pointer; white-space:nowrap; flex:0 0 auto;}
   .mini.pt{color:var(--point); border-color:#EBD3C7; background:#FFF8F4;}
   .mini:active{transform:scale(.98);}
   .code{font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px; line-height:1.65; white-space:pre; overflow:auto; background:#1C1A17; color:#F3EDE2; border-radius:12px; padding:13px; max-height:340px; letter-spacing:0; -webkit-overflow-scrolling:touch; margin-top:10px;}
@@ -358,8 +372,26 @@
       </div>
     </div>
 
-    <div class="sect-label">2단계 · 주제 넣기</div>
+    <div class="sect-label">2단계 · 프리셋 <span class="sub" id="aiPresetBadge">바이럴 3종 세트</span></div>
     <div class="card">
+      <div class="presets" id="aiPresets">
+        <button class="preset on" type="button" data-preset="basic">
+          <b>🎯 바이럴 3종 세트</b>
+          <span>후킹 5 · 댓글 질문 3 · 타래 3~4단</span>
+        </button>
+        <button class="preset" type="button" data-preset="coupang">
+          <b>🔥 쿠팡 스레드 메이커 (vs 밈 2단)</b>
+          <span>1차 밈 글 + 2차 링크·고지 글</span>
+        </button>
+        <button class="preset" type="button" data-preset="daily">
+          <b>✍️ 일상글 생성기 ver04</b>
+          <span>500~900자 반말 후기 · 6단계</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sect-label">3단계 · 내용 넣기</div>
+    <div class="card" id="aiFieldsBasic">
       <div class="field">
         <label for="aiTopic">주제 · 키워드</label>
         <textarea class="area" id="aiTopic" placeholder="예) 인천 송도 에어컨 청소, 10년 된 벽걸이 곰팡이 / 겨울 에어컨 청소 필요한 이유" style="min-height:70px;"></textarea>
@@ -368,7 +400,7 @@
         <label for="aiBench">벤치마킹 문구 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
         <input class="input" id="aiBench" placeholder="잘 된 글의 첫 문장이나 표현을 붙여넣기" />
       </div>
-      <div class="field">
+      <div class="field" style="margin-bottom:0;">
         <label>말투</label>
         <div class="tone" id="aiTone">
           <button type="button" class="on" data-tone="친근한 반말">친근한 반말</button>
@@ -376,9 +408,86 @@
           <button type="button" data-tone="담백한 정보형">담백한 정보형</button>
         </div>
       </div>
-      <button class="btn primary" id="btnGenAi" type="button" style="width:100%; margin-top:6px;">AI로 3종 한 번에 생성</button>
-      <p class="gen-note">· 후킹 카피 5개 + 댓글 유도 질문 3개 + 타래 3~4단을 한 번에 만들어요.<br>· 결과는 바로 발행 탭으로 넘겨 수정 없이 올릴 수 있어요.</p>
     </div>
+
+    <div class="card hidden" id="aiFieldsCoupang">
+      <div class="field">
+        <label for="cpName">상품명 <span style="color:var(--point); font-weight:800;">*</span></label>
+        <input class="input" id="cpName" placeholder="예) 무선 미니 무드등" />
+      </div>
+      <div class="field">
+        <label for="cpLink">쿠팡 파트너스 링크 <span style="color:var(--point); font-weight:800;">*</span></label>
+        <input class="input" id="cpLink" type="url" inputmode="url" placeholder="https://link.coupang.com/a/..." />
+      </div>
+      <div class="field">
+        <label for="cpTarget">타깃 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
+        <input class="input" id="cpTarget" placeholder="예) 자취생, 20~30대 직장인" />
+      </div>
+      <div class="field">
+        <label for="cpSituation">상황 · 문제 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
+        <textarea class="area" id="cpSituation" placeholder="예) 친구 집에 놀러 갔는데 방 분위기가 너무 좋아서 물어봄" style="min-height:62px;"></textarea>
+      </div>
+      <div class="field">
+        <label for="cpPoint">강조 포인트 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
+        <input class="input" id="cpPoint" placeholder="예) 무선이라 콘센트 필요 없음, 3단 밝기" />
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>톤 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
+        <div class="tone wrap" id="cpTone">
+          <button type="button" class="on" data-tone="친구 놀리기">친구 놀리기</button>
+          <button type="button" data-tone="상황극">상황극</button>
+          <button type="button" data-tone="자랑질">자랑질</button>
+          <button type="button" data-tone="트위터 추천템">트위터 추천템</button>
+          <button type="button" data-tone="커뮤 짤 느낌">커뮤 짤 느낌</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="aiFieldsDaily">
+      <div class="field">
+        <label for="dlName">상품명 <span style="color:var(--point); font-weight:800;">*</span></label>
+        <input class="input" id="dlName" placeholder="예) 접이식 빨래건조대" />
+      </div>
+      <div class="field">
+        <label for="dlLink">링크 <span style="color:var(--ink-faint); font-weight:600;">(쿠팡 링크면 고지 문구 자동 포함)</span></label>
+        <input class="input" id="dlLink" type="url" inputmode="url" placeholder="https://link.coupang.com/a/..." />
+      </div>
+      <div class="field">
+        <label for="dlPrice">가격 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
+        <input class="input" id="dlPrice" placeholder="예) 2만원대" />
+      </div>
+      <div class="field">
+        <label for="dlTarget">타깃 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
+        <input class="input" id="dlTarget" placeholder="예) 원룸 자취생, 신혼" />
+      </div>
+      <div class="field">
+        <label for="dlFeature">특징 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
+        <textarea class="area" id="dlFeature" placeholder="예) 원룸 한 칸에 펼 수 있는 크기, 3단 접이" style="min-height:58px;"></textarea>
+      </div>
+      <div class="field">
+        <label for="dlSituation">사용 상황 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
+        <textarea class="area" id="dlSituation" placeholder="예) 비 오는 날 원룸에 빨래를 널 데가 없어서" style="min-height:58px;"></textarea>
+      </div>
+      <div class="field">
+        <label for="dlPros">장점 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
+        <textarea class="area" id="dlPros" placeholder="예) 좁은 공간에도 펴지고, 접으면 세워 둘 수 있음" style="min-height:58px;"></textarea>
+      </div>
+      <div class="field">
+        <label for="dlCons">아쉬운 점 <span style="color:var(--ink-faint); font-weight:600;">(선택 · 1줄)</span></label>
+        <input class="input" id="dlCons" placeholder="예) 많이 걸면 살짝 흔들림" />
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>톤 <span style="color:var(--ink-faint); font-weight:600;">(선택)</span></label>
+        <div class="tone" id="dlTone">
+          <button type="button" class="on" data-tone="친구한테 말하듯">친구한테 말하듯</button>
+          <button type="button" data-tone="담백하게">담백하게</button>
+          <button type="button" data-tone="살짝 웃기게">살짝 웃기게</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn primary" id="btnGenAi" type="button" style="width:100%; margin-top:12px;">AI로 3종 한 번에 생성</button>
+    <p class="gen-note" id="aiGenNote">· 후킹 카피 5개 + 댓글 유도 질문 3개 + 타래 3~4단을 한 번에 만들어요.<br>· 결과는 바로 발행 탭으로 넘겨 수정 없이 올릴 수 있어요.</p>
 
     <div id="aiResult" class="hidden"></div>
   </section>
@@ -427,7 +536,7 @@
     <div id="seoResult" class="hidden"></div>
   </section>
 
-  <p class="app-foot">THREADSDECK · v1.1</p>
+  <p class="app-foot">THREADSDECK · v1.2</p>
 
 </div>
 
@@ -1372,7 +1481,16 @@
   /* ───────── AI 카피 생성 (Gemini 직통) ───────── */
   var GEMINI_KEY_LS = 'td.geminiKey.v1';
   var GEMINI_MODEL = 'gemini-2.5-flash';
-  var ai = { tone: '친근한 반말', busy: false, data: null };
+  var COUPANG_DISCLOSURE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
+
+  var ai = {
+    preset: 'basic',
+    tone: '친근한 반말',
+    cpTone: '친구 놀리기',
+    dlTone: '친구한테 말하듯',
+    busy: false,
+    data: null
+  };
 
   var AI_SCHEMA = {
     type: 'object',
@@ -1383,6 +1501,42 @@
     },
     required: ['hooks', 'questions', 'thread']
   };
+
+  var CP_SCHEMA = {
+    type: 'object',
+    properties: {
+      first: { type: 'string' },
+      second: { type: 'string' }
+    },
+    required: ['first', 'second']
+  };
+
+  var DL_SCHEMA = {
+    type: 'object',
+    properties: { post: { type: 'string' } },
+    required: ['post']
+  };
+
+  var AI_PRESET_META = {
+    basic: {
+      label: 'AI로 3종 한 번에 생성',
+      badge: '바이럴 3종 세트',
+      note: '· 후킹 카피 5개 + 댓글 유도 질문 3개 + 타래 3~4단을 한 번에 만들어요.<br>· 결과는 바로 발행 탭으로 넘겨 수정 없이 올릴 수 있어요.'
+    },
+    coupang: {
+      label: '🔥 밈 1차·2차 글 생성',
+      badge: '쿠팡 스레드 메이커',
+      note: '· 1차는 광고 티 없는 vs 밈(40~120자), 2차는 [광고] 상품명+링크+본문+고지(80~180자)로 나눠 써요.<br>· 고지 문구와 링크는 자동으로 확인해서 빠지면 채워 넣어요.'
+    },
+    daily: {
+      label: '✍️ 일상 후기 500~900자 생성',
+      badge: '일상글 ver04',
+      note: '· 첫 줄 일상 공감 → 알게 된 흐름 → 써본 느낌 → 장점 → 아쉬운 점 1줄 → 계속 쓰는 이유 + 댓글 유도.<br>· 반말 · 한 문단 2줄 이내 · 이모지 1~3개 · 금지어 자동 검사. 쿠팡 링크면 고지 문구도 붙여요.'
+    }
+  };
+
+  var BANNED_COUPANG = ['무조건 사야', '역대급', '품절대란', '인생템 확정', '인생템', '100% 만족', '불면증 해결', '피부 좋아짐', '살 빠짐', '완벽 차단', '지금 바로 구매', '특가 진행', '최저가 보장', '강력 추천'];
+  var BANNED_DAILY = ['이거 안 사면 손해', '무조건 사야', '역대급', '미쳤다', '삶의 질 수직 상승', '다들 왜 안 삼', '광고 아님', '협찬이지만 진심', '구매 안 하면 후회', '가성비 끝판왕'];
 
   function getGeminiKey() {
     try { return localStorage.getItem(GEMINI_KEY_LS) || ''; } catch (e) { return ''; }
@@ -1411,6 +1565,29 @@
     }
   }
 
+  /* ── 프리셋 전환 ── */
+  function setPreset(name) {
+    if (!AI_PRESET_META[name]) name = 'basic';
+    if (ai.busy) { toast('생성이 끝나면 프리셋을 바꿀 수 있어요'); return; }
+    ai.preset = name;
+    ai.data = null;
+    Array.prototype.forEach.call($('#aiPresets').querySelectorAll('.preset'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-preset') === name);
+    });
+    $('#aiFieldsBasic').classList.toggle('hidden', name !== 'basic');
+    $('#aiFieldsCoupang').classList.toggle('hidden', name !== 'coupang');
+    $('#aiFieldsDaily').classList.toggle('hidden', name !== 'daily');
+    var meta = AI_PRESET_META[name];
+    var btn = $('#btnGenAi');
+    if (!ai.busy) btn.textContent = meta.label;
+    $('#aiGenNote').innerHTML = meta.note;
+    $('#aiPresetBadge').textContent = meta.badge;
+    var box = $('#aiResult');
+    box.classList.add('hidden');
+    box.innerHTML = '';
+  }
+
+  /* ── 프롬프트 ── */
   function aiPrompt(topic, bench, tone) {
     return '주제·키워드: ' + topic + '\n' +
       (bench ? '벤치마킹 문구(이 결을 참고): ' + bench + '\n' : '') +
@@ -1421,6 +1598,76 @@
       '규칙: 실제로 겪은 사람이 말하듯 1인칭으로. "AI 시대", "~하는 시대입니다", "함께 알아보아요" 같은 상투어 금지. 이모지는 글 하나에 최대 1개. 모든 문장은 한국어.';
   }
 
+  function coupangPrompt(v) {
+    return '[상품 정보]\n' +
+      '상품명: ' + v.name + '\n' +
+      '쿠팡 파트너스 링크: ' + v.link + '  (글자 그대로 써야 함. 줄이거나 바꾸면 안 됨)\n' +
+      (v.target ? '타깃: ' + v.target + '\n' : '') +
+      (v.situation ? '상황·문제: ' + v.situation + '\n' : '') +
+      (v.point ? '강조 포인트: ' + v.point + '\n' : '') +
+      '톤: ' + v.tone + '\n\n' +
+      '[만들 것] first(1차 글)와 second(2차 글) 두 개의 한국어 글.\n\n' +
+      'first = 1차 글. 후킹용 밈 글. 공백 포함 40~120자(절대 초과 금지).\n' +
+      '- 첫 줄 후킹: 「상황극 + vs + ㅋㅋ」 구조. 예) 친구 집 갔는데 이런 무드등 켜져 있으면\n  분위기 좋다 vs 괜히 킹받는다 ㅋㅋ\n' +
+      '- 본문 전개: 짧은 리액션 + 공감 + 놀림. 예) 근데 솔직히 불 끄고 이거 하나 켜두면 괜히 인생 잘 사는 사람 같음 ㄹㅇ\n' +
+      '- 끝 줄: 놀리다가 결국 내가 사는 전환. 예) 아니 근데 놀리다가 내가 삼\n' +
+      '- 상품명을 그대로 박지 말고 카테고리(예: 무드등)로만 언급한다. 링크·광고 표시·고지 문구는 넣지 않는다.\n' +
+      '- 이모지 0~1개. 짧은 문단 2~3개로 나누고 문단 사이는 줄바꿈(\\n)으로 띄운다.\n\n' +
+      'second = 2차 글. 제품 추천 + 링크 + 고지. 본문(링크·고지 문구 제외) 공백 포함 80~180자.\n' +
+      '- 첫 줄: [광고] 상품명 + 어울리는 이모지 1개 + 링크. 예) [광고] 무선 미니 무드등 ✨ ' + v.link + '\n' +
+      '- 본문: 사용 상황 + 장점 1~2개 + 가벼운 추천. 반말·커뮤체로 1~2줄.\n' +
+      '- 마무리: 귀여운 한 줄.\n' +
+      '- 마지막 줄은 반드시 이 문장 그대로: ' + COUPANG_DISCLOSURE + '\n\n' +
+      '[톤] ' + v.tone + ' 결. 반말·커뮤체("이거 ㄹㅇ 괜찮음", "왜 내 방만 이렇게 초라함" 같은 결).\n' +
+      '한 줄은 짧게, 한 문단 1~3줄. 이모지는 글마다 1~3개만(✨ 💡 🧸 ☁️ 🛒 같은 것).\n\n' +
+      '[절대 금지]\n' +
+      '- 과장 표현: 무조건 사야 함, 역대급, 품절대란, 인생템 확정, 100% 만족\n' +
+      '- 효능 보장: 불면증 해결, 피부 좋아짐, 살 빠짐, 완벽 차단\n' +
+      '- 홈쇼핑·광고 문장: 지금 바로 구매하세요, 특가 진행 중, 최저가 보장, 강력 추천드립니다\n' +
+      '- 딱딱한 설명체: ~제품입니다, ~알려져 있습니다\n' +
+      '- 고지 문구 누락. 모든 문장은 한국어.';
+  }
+
+  function dailyPrompt(v) {
+    return '[상품 정보]\n' +
+      '상품명: ' + v.name + '\n' +
+      (v.link ? '링크: ' + v.link + '  (글자 그대로. 줄이거나 바꾸면 안 됨)\n' : '') +
+      (v.price ? '가격: ' + v.price + '\n' : '') +
+      (v.target ? '타깃: ' + v.target + '\n' : '') +
+      (v.feature ? '특징: ' + v.feature + '\n' : '') +
+      (v.situation ? '사용 상황: ' + v.situation + '\n' : '') +
+      (v.pros ? '장점: ' + v.pros + '\n' : '') +
+      (v.cons ? '아쉬운 점: ' + v.cons + '\n' : '') +
+      '톤: ' + v.tone + '\n\n' +
+      '[만들 것] post 한 편. 공백 포함 500~900자(고지 문구 제외).\n\n' +
+      '[구조]\n' +
+      '- 첫 줄 후킹: 상품 얘기부터 꺼내지 말고, 타깃이 공감할 일상 상황으로 시작한다.\n' +
+      '- 본문 6단계를 한 편의 자연스러운 흐름으로:\n' +
+      '  1) 요즘 겪는 불편한 상황\n' +
+      '  2) 그 상황에서 이걸 알게 된 흐름\n' +
+      '  3) 써봤을 때 느낀 점\n' +
+      '  4) 좋았던 부분 (체감 위주, 스펙 나열 금지)\n' +
+      '  5) 살짝 아쉬운 부분 (가볍게 1줄)\n' +
+      '  6) 그래도 계속 쓰게 되는 이유\n' +
+      '- 마무리: 과하지 않은 댓글·전환 멘트. "궁금하면 댓글", "링크는 댓글에 둘게", "비슷한 거 찾던 사람은 한번 봐도 될 듯" 중 하나를 자연스럽게 변형해서.\n' +
+      '- 상품명은 본문 흐름에서 한 번만 자연스럽게. 첫 줄에 상품명을 박지 않는다.\n' +
+      (v.link
+        ? '- 링크는 안내 문장과 함께 한 번 넣는다(그대로).\n' +
+          (/coupang\.com/i.test(v.link)
+            ? '- 쿠팡 파트너스 링크이므로 마지막 줄에 이 고지 문구를 그대로 넣는다: ' + COUPANG_DISCLOSURE + '\n'
+            : '')
+        : '- 링크는 넣지 말고 "링크는 댓글에 둘게" 같은 표현으로만 안내한다.\n') +
+      '\n[말투·줄바꿈]\n' +
+      '- 반말 기반, 친구한테 말하듯이. 짧은 문장, 잦은 줄바꿈.\n' +
+      '- 한 문단은 길어도 2줄 안쪽. 빈 줄로 문단을 나눈다.\n' +
+      '- 이모지 1~3개만, 진짜 체감되는 부분에만.\n\n' +
+      '[절대 금지]\n' +
+      '- 금지어: 이거 안 사면 손해, 무조건 사야 함, 역대급, 미쳤다, 삶의 질 수직 상승, 다들 왜 안 삼, 광고 아님, 협찬이지만 진심, 구매 안 하면 후회, 가성비 끝판왕\n' +
+      '- 금지 패턴: 스펙 나열, 첫 줄 상품명 박기, 단점 숨기기, 노골적 댓글 유도, 광고 같은 후기, 같은 말 반복, 과한 친한 척, 이모지 남발\n' +
+      '- 모든 문장은 한국어.';
+  }
+
+  /* ── Gemini 호출 ── */
   function collectGeminiText(data) {
     try {
       var parts = data.candidates[0].content.parts || [];
@@ -1439,52 +1686,20 @@
     return msg || ('AI 요청에 실패했어요. (' + status + ')');
   }
 
-  function skeletonResult() {
-    var s = '';
-    s += '<div class="card res-block"><div class="res-title"><span class="num">01</span>후킹 카피 쓰는 중…</div>';
-    for (var i = 0; i < 4; i++) s += '<div class="skel" style="width:' + (95 - i * 8) + '%"></div>';
-    s += '</div><div class="card res-block"><div class="res-title"><span class="num">02</span>타래 구성 중…</div>';
-    for (var j = 0; j < 3; j++) s += '<div class="skel" style="width:' + (88 - j * 6) + '%"></div>';
-    s += '</div>';
-    return s;
-  }
-
-  function cleanList(arr, max) {
-    if (!Array.isArray(arr)) return [];
-    return arr.map(function (x) { return String(x == null ? '' : x).trim(); })
-      .filter(function (x) { return x.length > 0; })
-      .slice(0, max || 5);
-  }
-
-  function generateAi() {
-    if (ai.busy) return;
-    var key = getGeminiKey() || (($('#aiKey').value || '').trim());
-    if (!key) { toast('Gemini API 키를 먼저 저장해 주세요'); $('#aiKey').focus(); return; }
-    var topic = ($('#aiTopic').value || '').trim();
-    if (!topic) { toast('주제나 키워드를 적어 주세요'); $('#aiTopic').focus(); return; }
-    var bench = ($('#aiBench').value || '').trim();
-
-    ai.busy = true;
-    var btn = $('#btnGenAi');
-    btn.disabled = true;
-    btn.textContent = 'AI가 쓰는 중…';
-    var box = $('#aiResult');
-    box.classList.remove('hidden');
-    box.innerHTML = skeletonResult();
-
-    fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL +
+  function geminiJson(key, system, prompt, schema, maxTokens) {
+    return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL +
           ':generateContent?key=' + encodeURIComponent(key), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: '너는 한국 스레드(Threads) 콘텐츠 전문 카피라이터다. 실제로 일하는 사람의 말투로, 광고 티 없이 쓴다.' }] },
-        contents: [{ role: 'user', parts: [{ text: aiPrompt(topic, bench, ai.tone) }] }],
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
           temperature: 1.0,
           topP: 0.95,
-          maxOutputTokens: 2048,
+          maxOutputTokens: maxTokens || 2048,
           responseMimeType: 'application/json',
-          responseSchema: AI_SCHEMA,
+          responseSchema: schema,
           thinkingConfig: { thinkingBudget: 0 }
         }
       })
@@ -1498,12 +1713,181 @@
       if (!text) {
         var fr = '';
         try { fr = data.candidates[0].finishReason || ''; } catch (e) {}
-        throw new Error(fr === 'MAX_TOKENS' ? '답이 너무 길어 잘렸어요. 주제를 조금 줄여 다시 생성해 보세요.' : 'AI가 빈 답을 보냈어요. 다시 생성해 보세요.');
+        throw new Error(fr === 'MAX_TOKENS' ? '답이 너무 길어 잘렸어요. 내용을 조금 줄여 다시 생성해 보세요.' : 'AI가 빈 답을 보냈어요. 다시 생성해 보세요.');
       }
-      // 혹시 코드블록으로 감싸 와도 읽을 수 있게
       text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
-      var parsed = JSON.parse(text);
+      return JSON.parse(text);
+    });
+  }
+
+  /* ── 결과 도우미 ── */
+  function skeletonResult(mode) {
+    var s = '';
+    if (mode === 'coupang') {
+      s += '<div class="card res-block"><div class="res-title"><span class="num">01</span>1차 밈 글 쓰는 중…</div>';
+      for (var a = 0; a < 3; a++) s += '<div class="skel" style="width:' + (92 - a * 9) + '%"></div>';
+      s += '</div><div class="card res-block"><div class="res-title"><span class="num">02</span>2차 추천 글 쓰는 중…</div>';
+      for (var b = 0; b < 3; b++) s += '<div class="skel" style="width:' + (88 - b * 7) + '%"></div>';
+      s += '</div>';
+      return s;
+    }
+    if (mode === 'daily') {
+      s += '<div class="card res-block"><div class="res-title"><span class="num">01</span>일상 후기 500~900자 쓰는 중…</div>';
+      for (var c = 0; c < 7; c++) s += '<div class="skel" style="width:' + (96 - c * 5) + '%"></div>';
+      s += '</div>';
+      return s;
+    }
+    s += '<div class="card res-block"><div class="res-title"><span class="num">01</span>후킹 카피 쓰는 중…</div>';
+    for (var i = 0; i < 4; i++) s += '<div class="skel" style="width:' + (95 - i * 8) + '%"></div>';
+    s += '</div><div class="card res-block"><div class="res-title"><span class="num">02</span>타래 구성 중…</div>';
+    for (var j = 0; j < 3; j++) s += '<div class="skel" style="width:' + (88 - j * 6) + '%"></div>';
+    s += '</div>';
+    return s;
+  }
+
+  function errorBox(e) {
+    return '<div class="result-card err"><div class="result-top">! 생성하지 못했어요</div>' +
+      '<div class="result-msg">' + esc(e && e.message ? e.message : '오류가 났어요.') + '</div></div>';
+  }
+
+  function cleanList(arr, max) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(function (x) { return String(x == null ? '' : x).trim(); })
+      .filter(function (x) { return x.length > 0; })
+      .slice(0, max || 5);
+  }
+
+  function cleanText(s) {
+    return String(s == null ? '' : s)
+      .replace(/\r\n/g, '\n')
+      .replace(/^\s*```(?:json)?\s*/i, '')
+      .replace(/\s*```\s*$/, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function rangeChip(n, min, max) {
+    var ok = n >= min && n <= max;
+    return '<span class="c ' + (ok ? 'ok' : 'warn') + '">' + (ok ? '✓' : '!') + ' ' + n + '/' + min + '~' + max + '자</span>';
+  }
+
+  function bannedChip(text, list) {
+    var hit = [];
+    for (var i = 0; i < list.length; i++) {
+      if (String(text).indexOf(list[i]) >= 0) hit.push(list[i]);
+    }
+    if (!hit.length) return '<span class="c ok">✓ 금지어 없음</span>';
+    return '<span class="c warn">⚠ 금지어: ' + esc(hit.join(', ')) + '</span>';
+  }
+
+  function longLineChip(text, max) {
+    var lines = String(text).split('\n');
+    var n = 0;
+    for (var i = 0; i < lines.length; i++) {
+      if (/https?:\/\//i.test(lines[i])) continue;
+      if (/쿠팡\s*파트너스\s*활동의\s*일환으로/.test(lines[i])) continue;
+      if (countChars(lines[i]) > (max || 45)) n++;
+    }
+    if (!n) return '';
+    return '<span class="c warn">! 긴 줄 ' + n + '개 · 폰에서 넘칠 수 있어요</span>';
+  }
+
+  function bodyChars(text, strip) {
+    var t = String(text || '');
+    if (strip) {
+      for (var i = 0; i < strip.length; i++) {
+        if (strip[i]) t = t.split(strip[i]).join('');
+      }
+    }
+    t = t.replace(/^\s*\[광고\]\s*/, '');
+    return countChars(t.replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim());
+  }
+
+  function normalizeCoupangSecond(text, v) {
+    var s = cleanText(text);
+    var notes = [];
+    if (!s) return { text: '', notes: notes };
+    if (!/^\s*\[광고\]/.test(s)) {
+      s = '[광고] ' + s;
+      notes.push('[광고] 표기 추가');
+    }
+    if (v.link && s.indexOf(v.link) < 0) {
+      var lines = s.split('\n');
+      lines[0] = lines[0].replace(/\s+$/, '') + ' ' + v.link;
+      s = lines.join('\n');
+      notes.push('링크 추가');
+    }
+    if (!/쿠팡\s*파트너스\s*활동의\s*일환으로/.test(s)) {
+      s = s.replace(/\s+$/, '') + '\n\n' + COUPANG_DISCLOSURE;
+      notes.push('고지 문구 추가');
+    }
+    return { text: s, notes: notes };
+  }
+
+  function normalizeDaily(text, v) {
+    var s = cleanText(text);
+    var notes = [];
+    if (!s) return { text: '', notes: notes };
+    if (v.link && s.indexOf(v.link) < 0) {
+      var lines = s.split('\n');
+      var at = lines.length;
+      for (var i = 0; i < lines.length; i++) {
+        if (/댓글|링크/.test(lines[i]) && countChars(lines[i]) < 80) { at = i + 1; break; }
+      }
+      lines.splice(at, 0, v.link);
+      s = lines.join('\n');
+      notes.push('링크 추가');
+    }
+    if (v.link && /coupang\.com/i.test(v.link) && !/쿠팡\s*파트너스\s*활동의\s*일환으로/.test(s)) {
+      s = s.replace(/\s+$/, '') + '\n\n' + COUPANG_DISCLOSURE;
+      notes.push('고지 문구 추가');
+    }
+    return { text: s, notes: notes };
+  }
+
+  function setBusy(on, label) {
+    ai.busy = on;
+    var btn = $('#btnGenAi');
+    if (!btn) return;
+    btn.disabled = on;
+    btn.textContent = on ? (label || 'AI가 쓰는 중…') : AI_PRESET_META[ai.preset].label;
+  }
+
+  function readyKey() {
+    if (ai.busy) return '';
+    var key = getGeminiKey() || (($('#aiKey').value || '').trim());
+    if (!key) {
+      toast('Gemini API 키를 먼저 저장해 주세요');
+      $('#aiKey').focus();
+      return '';
+    }
+    return key;
+  }
+
+  function generateAi() {
+    if (ai.busy) return;
+    var key = readyKey();
+    if (!key) return;
+    if (ai.preset === 'coupang') return generateCoupang(key);
+    if (ai.preset === 'daily') return generateDaily(key);
+    return generateBasic(key);
+  }
+
+  /* ── 1) 기존: 바이럴 3종 ── */
+  function generateBasic(key) {
+    var topic = ($('#aiTopic').value || '').trim();
+    if (!topic) { toast('주제나 키워드를 적어 주세요'); $('#aiTopic').focus(); return; }
+    var bench = ($('#aiBench').value || '').trim();
+
+    setBusy(true, 'AI가 쓰는 중…');
+    var box = $('#aiResult');
+    box.classList.remove('hidden');
+    box.innerHTML = skeletonResult('basic');
+
+    geminiJson(key, '너는 한국 스레드(Threads) 콘텐츠 전문 카피라이터다. 실제로 일하는 사람의 말투로, 광고 티 없이 쓴다.',
+      aiPrompt(topic, bench, ai.tone), AI_SCHEMA, 2048).then(function (parsed) {
       ai.data = {
+        mode: 'basic',
         hooks: cleanList(parsed.hooks, 5),
         questions: cleanList(parsed.questions, 3),
         thread: cleanList(parsed.thread, 4)
@@ -1511,13 +1895,108 @@
       if (!ai.data.hooks.length && !ai.data.thread.length) throw new Error('결과를 읽지 못했어요. 다시 생성해 보세요.');
       renderAi();
     }).catch(function (e) {
-      box.innerHTML = '<div class="result-card err"><div class="result-top">! 생성하지 못했어요</div>' +
-        '<div class="result-msg">' + esc(e && e.message ? e.message : '오류가 났어요.') + '</div></div>';
+      box.innerHTML = errorBox(e);
     }).then(function () {
-      ai.busy = false;
-      btn.disabled = false;
-      btn.textContent = 'AI로 3종 한 번에 생성';
+      setBusy(false);
     });
+  }
+
+  /* ── 2) 쿠팡 스레드 메이커 (vs 밈 2단) ── */
+  function coupangInputs() {
+    var link = ($('#cpLink').value || '').trim();
+    if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link.replace(/^\/+/, '');
+    return {
+      name: ($('#cpName').value || '').trim(),
+      link: link,
+      target: ($('#cpTarget').value || '').trim(),
+      situation: ($('#cpSituation').value || '').trim(),
+      point: ($('#cpPoint').value || '').trim(),
+      tone: ai.cpTone
+    };
+  }
+
+  function generateCoupang(key) {
+    var v = coupangInputs();
+    if (!v.name) { toast('상품명을 적어 주세요'); $('#cpName').focus(); return; }
+    if (!v.link) { toast('쿠팡 파트너스 링크를 넣어 주세요'); $('#cpLink').focus(); return; }
+
+    setBusy(true, '밈 글 쓰는 중…');
+    var box = $('#aiResult');
+    box.classList.remove('hidden');
+    box.innerHTML = skeletonResult('coupang');
+
+    geminiJson(key,
+      '너는 한국 스레드(Threads)에서 쿠팡 파트너스 상품을 광고 티 없이 소개하는 카피라이터다. 커뮤니티 반말체로, 실제로 겪은 사람이 친구에게 말하듯 쓴다. 주어진 글자수·구조·금지 규칙을 반드시 지킨다.',
+      coupangPrompt(v), CP_SCHEMA, 2048).then(function (parsed) {
+      var first = cleanText(parsed.first);
+      var sec = normalizeCoupangSecond(parsed.second, v);
+      if (!first || !sec.text) throw new Error('결과를 읽지 못했어요. 다시 생성해 보세요.');
+      ai.data = {
+        mode: 'coupang',
+        first: first,
+        second: sec.text,
+        secNotes: sec.notes,
+        name: v.name,
+        link: v.link
+      };
+      renderCoupang();
+    }).catch(function (e) {
+      box.innerHTML = errorBox(e);
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  /* ── 3) 일상글 생성기 ver04 ── */
+  function dailyInputs() {
+    var link = ($('#dlLink').value || '').trim();
+    if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link.replace(/^\/+/, '');
+    return {
+      name: ($('#dlName').value || '').trim(),
+      link: link,
+      price: ($('#dlPrice').value || '').trim(),
+      target: ($('#dlTarget').value || '').trim(),
+      feature: ($('#dlFeature').value || '').trim(),
+      situation: ($('#dlSituation').value || '').trim(),
+      pros: ($('#dlPros').value || '').trim(),
+      cons: ($('#dlCons').value || '').trim(),
+      tone: ai.dlTone
+    };
+  }
+
+  function generateDaily(key) {
+    var v = dailyInputs();
+    if (!v.name) { toast('상품명을 적어 주세요'); $('#dlName').focus(); return; }
+
+    setBusy(true, '후기 쓰는 중…');
+    var box = $('#aiResult');
+    box.classList.remove('hidden');
+    box.innerHTML = skeletonResult('daily');
+
+    geminiJson(key,
+      '너는 한국 스레드(Threads)에 올릴 일상 후기 글을 쓰는 사람이다. 친구에게 말하듯 반말로, 광고 티 없이 쓴다. 주어진 구조·글자수·금지 규칙을 반드시 지킨다.',
+      dailyPrompt(v), DL_SCHEMA, 4096).then(function (parsed) {
+      var d = normalizeDaily(parsed.post, v);
+      if (!d.text) throw new Error('결과를 읽지 못했어요. 다시 생성해 보세요.');
+      ai.data = {
+        mode: 'daily',
+        post: d.text,
+        notes: d.notes,
+        name: v.name,
+        link: v.link,
+        isCoupang: !!(v.link && /coupang\.com/i.test(v.link))
+      };
+      renderDaily();
+    }).catch(function (e) {
+      box.innerHTML = errorBox(e);
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  /* ── 렌더링 ── */
+  function regenBtn() {
+    return '<button class="mini" type="button" data-regen="1">다시 생성</button>';
   }
 
   function renderAi() {
@@ -1558,22 +2037,95 @@
         '<button class="mini" type="button" data-ai-copy="t:' + i + '">복사</button></div></div></div>';
     });
     h += '<div class="row-acts" style="margin-top:12px;">' +
-      '<button class="mini pt" type="button" data-ai-thread="send" style="font-size:12px; padding:8px 12px;">이 타래를 발행 탭으로 보내기</button></div></div>';
+      '<button class="mini pt" type="button" data-ai-thread="send" style="font-size:12px; padding:8px 12px;">이 타래를 발행 탭으로 보내기</button>' +
+      regenBtn() + '</div></div>';
+
+    box.innerHTML = h;
+  }
+
+  function renderCoupang() {
+    var d = ai.data;
+    var box = $('#aiResult');
+    var n1 = countChars(d.first);
+    var n2 = bodyChars(d.second, [d.link, COUPANG_DISCLOSURE]);
+    var notes = (d.secNotes || []).map(function (x) { return '<span class="c ok">✓ ' + esc(x) + '</span>'; }).join('');
+    var h = '';
+
+    h += '<div class="card res-block"><div class="res-head"><div>' +
+      '<div class="res-title"><span class="num">01</span>1차 글 · vs 밈 후킹</div>' +
+      '<div class="res-sub">광고 티 없이 · 스레드에 그대로 올리는 글</div></div>' +
+      '<button class="mini" type="button" data-copy-key="first">복사</button></div>' +
+      '<div class="row-item"><div class="t">' + esc(d.first) + '</div></div>' +
+      '<div class="checkline">' + rangeChip(n1, 40, 120) + bannedChip(d.first, BANNED_COUPANG) +
+      longLineChip(d.first, 46) + '</div></div>';
+
+    h += '<div class="card res-block"><div class="res-head"><div>' +
+      '<div class="res-title"><span class="num">02</span>2차 글 · 추천 + 링크 + 고지</div>' +
+      '<div class="res-sub">본문 기준 · 링크·고지 문구는 따로 셈</div></div>' +
+      '<button class="mini" type="button" data-copy-key="second">복사</button></div>' +
+      '<div class="row-item"><div class="t">' + esc(d.second) + '</div></div>' +
+      '<div class="checkline">' + rangeChip(n2, 80, 180) + bannedChip(d.second, BANNED_COUPANG) + notes + '</div></div>';
+
+    h += '<div class="card res-block"><div class="row-acts" style="margin-top:0;">' +
+      '<button class="mini pt" type="button" data-send-items="first,second" style="font-size:12px; padding:8px 12px;">1차+2차 타래로 발행 탭에 보내기</button>' +
+      regenBtn() + '</div>' +
+      '<p class="gen-note">· 2차 글 고지: 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div>';
+
+    box.innerHTML = h;
+  }
+
+  function renderDaily() {
+    var d = ai.data;
+    var box = $('#aiResult');
+    var strip = [d.link];
+    if (d.isCoupang) strip.push(COUPANG_DISCLOSURE);
+    var n = bodyChars(d.post, strip);
+    var notes = (d.notes || []).map(function (x) { return '<span class="c ok">✓ ' + esc(x) + '</span>'; }).join('');
+    var h = '';
+
+    h += '<div class="card res-block"><div class="res-head"><div>' +
+      '<div class="res-title"><span class="num">01</span>일상 후기 · 500~900자</div>' +
+      '<div class="res-sub">첫 줄 공감 → 흐름 → 느낀 점 → 장점 → 아쉬운 점 → 계속 쓰는 이유</div></div>' +
+      '<button class="mini" type="button" data-copy-key="post">복사</button></div>' +
+      '<div class="row-item"><div class="t">' + esc(d.post) + '</div></div>' +
+      '<div class="checkline">' + rangeChip(n, 500, 900) + bannedChip(d.post, BANNED_DAILY) +
+      longLineChip(d.post, 46) + notes + '</div></div>';
+
+    h += '<div class="card res-block"><div class="row-acts" style="margin-top:0;">' +
+      '<button class="mini pt" type="button" data-send-items="post" style="font-size:12px; padding:8px 12px;">발행 탭으로 보내기</button>' +
+      regenBtn() + '</div>' +
+      '<p class="gen-note">· 500~900자는 고지 문구를 뺀 본문 기준이에요. 결과가 범위를 벗어나면 다시 생성해 보세요.</p></div>';
 
     box.innerHTML = h;
   }
 
   function onAiResultClick(e) {
     var b = e.target.closest ? e.target.closest('button') : null;
-    if (!b || !ai.data) return;
+    if (!b) return;
+
+    if (b.getAttribute('data-regen') === '1') { generateAi(); return; }
+    if (!ai.data) return;
+
+    var ck = b.getAttribute('data-copy-key');
+    if (ck) { copyText(ai.data[ck] || ''); return; }
+
+    var si = b.getAttribute('data-send-items');
+    if (si) {
+      var keys = si.split(',');
+      var list = keys.map(function (k) { return ai.data[k] || ''; })
+        .filter(function (t) { return String(t).trim().length > 0; });
+      sendItemsToComposer(list);
+      return;
+    }
+
     var cp = b.getAttribute('data-ai-copy');
     if (cp) {
       var parts = cp.split(':');
       if (parts.length === 1) {
         copyText((ai.data[parts[0]] || []).join('\n\n'));
       } else {
-        var list = parts[0] === 'hook' ? ai.data.hooks : (parts[0] === 'q' ? ai.data.questions : ai.data.thread);
-        copyText(list[Number(parts[1])] || '');
+        var list2 = parts[0] === 'hook' ? ai.data.hooks : (parts[0] === 'q' ? ai.data.questions : ai.data.thread);
+        copyText(list2[Number(parts[1])] || '');
       }
       return;
     }
@@ -1596,6 +2148,17 @@
     switchView('publish');
     renderItems();
     toast('본문 첫 줄에 넣었어요');
+  }
+
+  function sendItemsToComposer(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    var has = state.items.some(function (it) { return String(it.text || '').trim(); });
+    if (has && !window.confirm('지금 쓰던 내용을 지우고 AI 초안 ' + list.length + '단으로 바꿀까요?')) return;
+    state.items = list.slice(0, MAX_ITEMS).map(function (t) { return newItem(t); });
+    saveDraft();
+    switchView('publish');
+    renderItems();
+    toast(list.length > 1 ? ('타래 ' + list.length + '단을 발행 탭으로 옮겼어요') : '발행 탭으로 옮겼어요');
   }
 
   function sendThreadToComposer() {
@@ -1822,6 +2385,27 @@
       if (!b) return;
       ai.tone = b.getAttribute('data-tone');
       Array.prototype.forEach.call($('#aiTone').querySelectorAll('button'), function (x) {
+        x.classList.toggle('on', x === b);
+      });
+    });
+    $('#aiPresets').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.preset') : null;
+      if (!b) return;
+      setPreset(b.getAttribute('data-preset'));
+    });
+    $('#cpTone').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      ai.cpTone = b.getAttribute('data-tone');
+      Array.prototype.forEach.call($('#cpTone').querySelectorAll('button'), function (x) {
+        x.classList.toggle('on', x === b);
+      });
+    });
+    $('#dlTone').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      ai.dlTone = b.getAttribute('data-tone');
+      Array.prototype.forEach.call($('#dlTone').querySelectorAll('button'), function (x) {
         x.classList.toggle('on', x === b);
       });
     });
